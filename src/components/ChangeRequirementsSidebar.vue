@@ -13,18 +13,13 @@ const emit = defineEmits<{
 
 <template>
   <aside class="w-64 border-l border-slate-800 bg-slate-900/50 p-4 flex flex-col shrink-0">
-    <h3 class="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-3">
-      📌 Requirements
-    </h3>
+    <h3 class="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-3">📌 Requirements</h3>
     <div class="space-y-4 overflow-y-auto flex-1">
       <p v-if="!capabilities.some((c) => c.parsed.requirements.length)" class="text-xs text-slate-500">
         No requirements found.
       </p>
       <div v-for="cap in capabilities" :key="cap.capability">
-        <h4
-          v-if="capabilities.length > 1"
-          class="text-[10px] font-mono uppercase tracking-wider text-slate-600 mb-1"
-        >
+        <h4 v-if="capabilities.length > 1" class="text-[10px] font-mono uppercase tracking-wider text-slate-600 mb-1">
           {{ cap.capability }}
         </h4>
         <div class="space-y-1">

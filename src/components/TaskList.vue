@@ -40,10 +40,7 @@ function toggleTask(task: { index: number; checked: boolean }) {
     </div>
 
     <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-4">
-      <div
-        class="h-full bg-emerald-500 transition-all duration-300"
-        :style="{ width: progress + '%' }"
-      ></div>
+      <div class="h-full bg-emerald-500 transition-all duration-300" :style="{ width: progress + '%' }"></div>
     </div>
 
     <div class="space-y-2">
@@ -60,10 +57,7 @@ function toggleTask(task: { index: number; checked: boolean }) {
           @click.stop
           @change="toggleTask(task)"
         />
-        <span
-          :class="{ 'line-through text-slate-500': task.checked, 'text-slate-200': !task.checked }"
-          class="text-sm"
-        >
+        <span :class="{ 'line-through text-slate-500': task.checked, 'text-slate-200': !task.checked }" class="text-sm">
           {{ task.text }}
         </span>
       </div>

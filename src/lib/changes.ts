@@ -86,7 +86,14 @@ function buildGroup(folder: string, entries: OpenSpecEntry[]): ChangeGroup {
     );
   }
   if (specFiles.length) {
-    tabs.push({ kind: "specs", order: 3, label: "Specs", icon: "📄", path: specFiles[0].path, relative: specFiles[0].relative });
+    tabs.push({
+      kind: "specs",
+      order: 3,
+      label: "Specs",
+      icon: "📄",
+      path: specFiles[0].path,
+      relative: specFiles[0].relative,
+    });
   }
   tabs.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
   return { folder, entries, tabs, specFiles };

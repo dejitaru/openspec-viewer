@@ -18,13 +18,9 @@ const editIcon = ref("");
 const editName = ref("");
 const rootEl = ref<HTMLElement | null>(null);
 
-const current = computed(
-  () => store.projects.find((p) => p.path === props.currentPath) ?? null
-);
+const current = computed(() => store.projects.find((p) => p.path === props.currentPath) ?? null);
 
-const hasProjects = computed(
-  () => props.currentPath !== "" || store.projects.length > 0
-);
+const hasProjects = computed(() => props.currentPath !== "" || store.projects.length > 0);
 
 const displayName = computed(() => {
   if (current.value?.name) return current.value.name;
@@ -110,7 +106,9 @@ onUnmounted(() => {
       class="w-full flex items-center gap-2 px-3 py-2 rounded bg-slate-800/80 border border-slate-700 hover:bg-slate-700/80 text-left transition"
       :title="props.currentPath"
       @click="toggleDropdown"
-      @contextmenu="openContextMenu($event, current ?? { path: props.currentPath, name: displayName, icon: displayIcon })"
+      @contextmenu="
+        openContextMenu($event, current ?? { path: props.currentPath, name: displayName, icon: displayIcon })
+      "
     >
       <span class="text-base leading-none">{{ displayIcon }}</span>
       <span class="flex-1 min-w-0 truncate text-xs font-mono text-slate-200">
@@ -140,9 +138,7 @@ onUnmounted(() => {
           :key="p.path"
           :class="[
             'w-full flex items-center gap-2 px-3 py-2 text-xs font-mono text-left transition',
-            p.path === props.currentPath
-              ? 'bg-slate-800 text-emerald-300'
-              : 'text-slate-300 hover:bg-slate-800/70',
+            p.path === props.currentPath ? 'bg-slate-800 text-emerald-300' : 'text-slate-300 hover:bg-slate-800/70',
           ]"
           :title="p.path"
           @click="selectProject(p.path)"
@@ -158,7 +154,10 @@ onUnmounted(() => {
       </div>
       <button
         class="w-full px-3 py-2 text-[10px] font-mono text-emerald-300 text-left bg-slate-900 border-t border-slate-700 hover:bg-slate-800 transition"
-        @click="emit('pickFolder'); dropdownOpen = false"
+        @click="
+          emit('pickFolder');
+          dropdownOpen = false;
+        "
       >
         ＋ Select another folder…
       </button>

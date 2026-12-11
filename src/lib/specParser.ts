@@ -40,7 +40,10 @@ export function parseSpec(content: string): ParsedSpec {
   const joinText = (a: string, b: string) => (a ? a + "\n" + b : b);
 
   function flushPending() {
-    const text = pending.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    const text = pending
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     if (text) {
       if (scen) scen.body = joinText(scen.body, text);
       else if (req) req.description = joinText(req.description, text);

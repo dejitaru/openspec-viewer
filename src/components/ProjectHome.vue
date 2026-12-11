@@ -19,10 +19,7 @@ const topPad = computed(() => `calc((100vh - 280px) / 2)`);
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
   if (!q) return store.projects;
-  return store.projects.filter(
-    (p) =>
-      p.name.toLowerCase().includes(q) || p.path.toLowerCase().includes(q)
-  );
+  return store.projects.filter((p) => p.name.toLowerCase().includes(q) || p.path.toLowerCase().includes(q));
 });
 
 onMounted(async () => {
@@ -62,11 +59,7 @@ function loadFromInput() {
         <div class="text-4xl mb-3">📂</div>
         <h1 class="text-2xl font-bold text-slate-100">OpenSpec Visualizer</h1>
         <p class="text-sm text-slate-400 mt-1">
-          {{
-            store.projects.length
-              ? "Pick a project or open a new one."
-              : "Open an OpenSpec folder to get started."
-          }}
+          {{ store.projects.length ? "Pick a project or open a new one." : "Open an OpenSpec folder to get started." }}
         </p>
       </div>
 
@@ -88,10 +81,7 @@ function loadFromInput() {
           </button>
         </div>
 
-        <div
-          v-if="newOpen"
-          class="mt-3 rounded-lg border border-dashed border-slate-700 bg-slate-900/30 p-4"
-        >
+        <div v-if="newOpen" class="mt-3 rounded-lg border border-dashed border-slate-700 bg-slate-900/30 p-4">
           <div class="flex gap-2">
             <button
               :disabled="picking"
@@ -119,10 +109,7 @@ function loadFromInput() {
         </div>
       </div>
 
-      <div
-        v-if="store.projects.length"
-        class="bg-slate-900/50 border border-slate-800 rounded-lg overflow-hidden mb-6"
-      >
+      <div v-if="store.projects.length" class="bg-slate-900/50 border border-slate-800 rounded-lg overflow-hidden mb-6">
         <div v-if="filtered.length" class="divide-y divide-slate-800">
           <button
             v-for="p in filtered"
@@ -147,15 +134,10 @@ function loadFromInput() {
             </svg>
           </button>
         </div>
-        <p v-else class="px-4 py-4 text-xs font-mono text-slate-500">
-          No projects match “{{ search }}”.
-        </p>
+        <p v-else class="px-4 py-4 text-xs font-mono text-slate-500">No projects match “{{ search }}”.</p>
       </div>
 
-      <div
-        v-if="!store.projects.length"
-        class="rounded-lg border border-dashed border-slate-700 bg-slate-900/30 p-4"
-      >
+      <div v-if="!store.projects.length" class="rounded-lg border border-dashed border-slate-700 bg-slate-900/30 p-4">
         <div class="flex gap-2">
           <button
             :disabled="picking"

@@ -14,13 +14,34 @@ export interface ThemeDef {
 }
 
 const THEME_COLOR_KEYS = [
-  "slate-950", "slate-900", "slate-800", "slate-700", "slate-600",
-  "slate-500", "slate-400", "slate-300", "slate-200", "slate-100",
-  "emerald-300", "emerald-400", "emerald-500", "emerald-600", "emerald-700",
-  "amber-100", "amber-200", "amber-300", "amber-400", "amber-500",
-  "amber-800", "amber-900", "amber-950",
-  "red-300", "red-800", "red-950",
-  "cyan-300", "cyan-400",
+  "slate-950",
+  "slate-900",
+  "slate-800",
+  "slate-700",
+  "slate-600",
+  "slate-500",
+  "slate-400",
+  "slate-300",
+  "slate-200",
+  "slate-100",
+  "emerald-300",
+  "emerald-400",
+  "emerald-500",
+  "emerald-600",
+  "emerald-700",
+  "amber-100",
+  "amber-200",
+  "amber-300",
+  "amber-400",
+  "amber-500",
+  "amber-800",
+  "amber-900",
+  "amber-950",
+  "red-300",
+  "red-800",
+  "red-950",
+  "cyan-300",
+  "cyan-400",
 ];
 
 export function humanizeProjectName(path: string): string {
@@ -88,10 +109,7 @@ export const useProjectsStore = defineStore("projects", {
       if (existing) {
         this.projects = [existing, ...this.projects.filter((p) => p.path !== path)];
       } else {
-        this.projects = [
-          { path, name: humanizeProjectName(path), icon: "📂" },
-          ...this.projects,
-        ];
+        this.projects = [{ path, name: humanizeProjectName(path), icon: "📂" }, ...this.projects];
       }
       await this.persist();
     },

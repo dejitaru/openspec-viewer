@@ -18,9 +18,7 @@ const projectName = computed(() => {
 });
 
 const unlinkConfirmText = ref("");
-const canUnlink = computed(
-  () => unlinkConfirmText.value.trim() === projectName.value
-);
+const canUnlink = computed(() => unlinkConfirmText.value.trim() === projectName.value);
 
 type SettingsTab = "theme" | "project";
 const activeTab = ref<SettingsTab>("theme");
@@ -61,7 +59,14 @@ async function unlinkProject() {
           title="Close"
           @click="emit('close')"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -143,8 +148,8 @@ async function unlinkProject() {
       <div v-else>
         <h3 class="text-[10px] font-mono uppercase tracking-wider text-red-400 mb-2">⚠️ Danger zone</h3>
         <p class="text-[11px] text-slate-500 leading-relaxed mb-2">
-          Unlink <span class="font-mono text-slate-300">{{ projectName }}</span> from this app. Your files on disk
-          are not touched — this only removes it from the project list.
+          Unlink <span class="font-mono text-slate-300">{{ projectName }}</span> from this app. Your files on disk are
+          not touched — this only removes it from the project list.
         </p>
         <p class="text-[11px] text-slate-500 mb-1.5">
           Type <span class="font-mono text-red-300">{{ projectName }}</span> to confirm:

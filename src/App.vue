@@ -28,7 +28,6 @@ import MarkdownSection from "./components/spec/MarkdownSection.vue";
 import ScenarioCards from "./components/spec/ScenarioCards.vue";
 import RequirementDetail from "./components/spec/RequirementDetail.vue";
 
-
 const projectsStore = useProjectsStore();
 const rootPath = ref("");
 const specs = ref<OpenSpecEntry[]>([]);
@@ -59,9 +58,7 @@ const activeTitle = computed(() => {
 });
 
 const outlineParsed = computed(() =>
-  activeSection.value === "specs" && viewMode.value === "outline"
-    ? parseSpec(activeFileContent.value)
-    : null
+  activeSection.value === "specs" && viewMode.value === "outline" ? parseSpec(activeFileContent.value) : null
 );
 
 const allGroupedChanges = computed(() => groupChanges(changes.value));
@@ -76,7 +73,6 @@ interface SpecBrowserFile {
   content: string;
   parsed: ParsedSpec;
 }
-
 
 const changeSpecsMode = ref(false);
 const changeSpecsFiles = ref<SpecBrowserFile[]>([]);
@@ -269,10 +265,7 @@ async function loadFolder() {
   loading.value = true;
   errorMsg.value = "";
   try {
-    const entries = await invoke<OpenSpecEntry[]>(
-      "read_openspec_dir",
-      { root: rootPath.value }
-    );
+    const entries = await invoke<OpenSpecEntry[]>("read_openspec_dir", { root: rootPath.value });
     specs.value = entries.filter((e) => e.section === "specs");
     changes.value = entries.filter((e) => e.section === "changes");
     const all = [...specs.value, ...changes.value];
@@ -342,7 +335,7 @@ const activeSpecFile = computed(() => {
   return changeSpecsFiles.value.find((c) => c.capability === selectedRequirement.value!.capability) ?? null;
 });
 
-const displayPath = computed(() => (changeSpecsMode.value ? activeSpecFile.value?.path ?? "" : activeFilePath.value));
+const displayPath = computed(() => (changeSpecsMode.value ? (activeSpecFile.value?.path ?? "") : activeFilePath.value));
 
 const displayOpenQuestions = computed(() =>
   changeSpecsMode.value ? parseOpenQuestions(activeSpecFile.value?.content ?? "") : openQuestionsText.value
@@ -391,11 +384,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <ProjectHome
-    v-if="!rootPath"
-    @openProject="openProject"
-    @pickFolder="pickRoot"
-  />
+  <ProjectHome v-if="!rootPath" @openProject="openProject" @pickFolder="pickRoot" />
   <div v-else class="flex h-screen bg-slate-950 text-slate-100 font-sans">
     <FileSidebar
       ref="sidebar"
@@ -449,10 +438,7 @@ onUnmounted(() => {
             title="🎯 Purpose"
             :text="outlineParsed.purpose"
           />
-          <RequirementDetail
-            v-else-if="specViewSection === 'requirements'"
-            :requirement="selectedRequirementData"
-          />
+          <RequirementDetail v-else-if="specViewSection === 'requirements'" :requirement="selectedRequirementData" />
           <ScenarioCards
             v-else-if="specViewSection === 'scenarios' && outlineParsed?.topScenarios.length"
             :scenarios="outlineParsed.topScenarios"
@@ -528,12 +514,7 @@ onUnmounted(() => {
       </div>
     </main>
 
-    <SettingsModal
-      v-if="settingsOpen"
-      :projectPath="rootPath"
-      @close="settingsOpen = false"
-      @unlinked="goHome"
-    />
+    <SettingsModal v-if="settingsOpen" :projectPath="rootPath" @close="settingsOpen = false" @unlinked="goHome" />
     <DeleteChangeModal
       v-if="deleteChangeTarget"
       :root="rootPath"

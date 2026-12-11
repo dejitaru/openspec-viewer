@@ -41,10 +41,7 @@ watch(
 );
 
 function commit() {
-  emit(
-    "saveQuestions",
-    questions.value.map((q) => `- ${q.text}`).join("\n")
-  );
+  emit("saveQuestions", questions.value.map((q) => `- ${q.text}`).join("\n"));
 }
 
 function startEdit(item: QuestionItem) {
