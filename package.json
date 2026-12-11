@@ -17,7 +17,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
-    "audit": "pnpm audit --prod && cd src-tauri && cargo audit"
+    "audit": "pnpm audit --prod && cd src-tauri && cargo audit",
+    "version:check": "node scripts/bump-version.mjs check",
+    "release": "node scripts/bump-version.mjs release"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

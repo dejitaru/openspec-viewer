@@ -51,3 +51,23 @@ automatically; `cargo fmt` does the same for Rust (run it in `src-tauri/`).
   moves files must go through `resolve_change_dir` (or an equivalent guard) and
   needs a test for path traversal.
 - Update `CHANGELOG.md` under **Unreleased** for user-visible changes.
+
+## Versioning and releases
+
+The project follows [Semantic Versioning](https://semver.org/). The version lives in three files that must
+always match: `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` (the one shown in the
+installer and the About box). Never edit them by hand; use the release script:
+
+```bash
+pnpm version:check      # verify the three versions match
+pnpm release patch      # or minor | major | 1.2.3
+git push origin HEAD v1.2.3
+```
+
+`pnpm release` requires a clean working tree. It moves the `[Unreleased]` section of `CHANGELOG.md` under the
+new version, bumps all three files (plus `Cargo.lock`), and creates a `Release vX.Y.Z` commit with an
+annotated `vX.Y.Z` tag. It refuses to run if the changelog has nothing unreleased.
+
+- **patch**: bug fixes only.
+- **minor**: new features or user-visible changes that keep existing projects and settings working.
+- **major**: breaking changes, such as a config format that older versions cannot read.

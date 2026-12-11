@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 - ESLint, Prettier, rustfmt and clippy setup (`pnpm lint`, `pnpm format:check`,
   `pnpm lint:rust`).
 - `CONTRIBUTING.md`, `.env.example` and this changelog.
+- `pnpm release` and `pnpm version:check` keep the version in sync across
+  `package.json`, `Cargo.toml` and `tauri.conf.json` and tag each release.
 
 ### Changed
 
