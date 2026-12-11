@@ -109,8 +109,8 @@ function cancelAdd() {
       </h3>
       <button
         v-if="!addingNew"
-        @click="startAdd"
         class="text-xs px-3 py-1 rounded bg-amber-900/50 hover:bg-amber-900 text-amber-200 font-mono transition"
+        @click="startAdd"
       >
         ＋ Add
       </button>
@@ -138,14 +138,14 @@ function cancelAdd() {
           ></textarea>
           <div class="flex gap-2">
             <button
-              @click="saveEdit"
               class="text-xs px-2.5 py-1 rounded bg-amber-900/50 hover:bg-amber-900 text-amber-200 font-mono transition"
+              @click="saveEdit"
             >
               💾 Save
             </button>
             <button
-              @click="cancelEdit"
               class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono transition"
+              @click="cancelEdit"
             >
               Cancel
             </button>
@@ -158,16 +158,16 @@ function cancelAdd() {
           </p>
           <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
             <button
-              @click="startEdit(item)"
               title="Edit"
               class="text-xs px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              @click="startEdit(item)"
             >
               ✏️
             </button>
             <button
-              @click="removeQuestion(item)"
               title="Remove"
               class="text-xs px-1.5 py-0.5 rounded bg-slate-800 hover:bg-red-900 text-slate-300 hover:text-red-200 transition"
+              @click="removeQuestion(item)"
             >
               🗑️
             </button>
@@ -188,14 +188,14 @@ function cancelAdd() {
         ></textarea>
         <div class="flex gap-2">
           <button
-            @click="saveAdd"
             class="text-xs px-2.5 py-1 rounded bg-amber-900/50 hover:bg-amber-900 text-amber-200 font-mono transition"
+            @click="saveAdd"
           >
             💾 Save
           </button>
           <button
-            @click="cancelAdd"
             class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono transition"
+            @click="cancelAdd"
           >
             Cancel
           </button>

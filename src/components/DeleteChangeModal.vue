@@ -50,9 +50,9 @@ async function confirmDelete() {
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-sm font-bold text-slate-100">🗑️ Delete change</h2>
         <button
-          @click="emit('close')"
           class="text-slate-500 hover:text-slate-200 transition cursor-pointer"
           title="Close"
+          @click="emit('close')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -92,13 +92,12 @@ async function confirmDelete() {
 
       <div class="flex justify-end gap-2">
         <button
-          @click="emit('close')"
           class="text-xs font-mono px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition"
+          @click="emit('close')"
         >
           Cancel
         </button>
         <button
-          @click="confirmDelete"
           :disabled="!canDelete"
           class="text-xs font-mono px-3 py-1.5 rounded transition"
           :class="
@@ -106,6 +105,7 @@ async function confirmDelete() {
               ? 'bg-red-950/60 text-red-300 hover:bg-red-900/60 cursor-pointer'
               : 'bg-slate-800/40 text-slate-600 cursor-not-allowed'
           "
+          @click="confirmDelete"
         >
           {{ busy ? "Deleting…" : deleteFromDisk ? "🗑️ Delete permanently" : "🗑️ Move to trash" }}
         </button>

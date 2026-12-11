@@ -57,9 +57,9 @@ async function unlinkProject() {
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-sm font-bold text-slate-100">⚙️ Settings</h2>
         <button
-          @click="emit('close')"
           class="text-slate-500 hover:text-slate-200 transition cursor-pointer"
           title="Close"
+          @click="emit('close')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -69,24 +69,24 @@ async function unlinkProject() {
 
       <div class="flex gap-1 mb-4 border-b border-slate-800">
         <button
-          @click="activeTab = 'theme'"
           :class="[
             'px-3 py-1.5 text-xs font-mono border-b-2 -mb-px transition',
             activeTab === 'theme'
               ? 'border-emerald-500 text-emerald-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-300',
           ]"
+          @click="activeTab = 'theme'"
         >
           Theme
         </button>
         <button
-          @click="activeTab = 'project'"
           :class="[
             'px-3 py-1.5 text-xs font-mono border-b-2 -mb-px transition',
             activeTab === 'project'
               ? 'border-red-500 text-red-400 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-300',
           ]"
+          @click="activeTab = 'project'"
         >
           Project
         </button>
@@ -98,13 +98,13 @@ async function unlinkProject() {
           <button
             v-for="t in store.themes"
             :key="t.id"
-            @click="selectTheme(t.id)"
             :class="[
               'w-full flex items-center gap-2.5 text-left text-xs p-2 rounded font-mono transition',
               store.theme === t.id
                 ? 'bg-emerald-500/15 ring-1 ring-inset ring-emerald-500'
                 : 'text-slate-300 hover:bg-slate-800/50',
             ]"
+            @click="selectTheme(t.id)"
           >
             <span :class="store.theme === t.id ? 'flex-1 text-slate-100 font-bold' : 'flex-1'">{{ t.label }}</span>
             <span
@@ -133,8 +133,8 @@ async function unlinkProject() {
           existing one and edit its colors.
         </p>
         <button
-          @click="openConfigFolder"
           class="w-full flex items-center gap-2 text-left text-xs p-2 rounded font-mono bg-slate-800/60 hover:bg-slate-700 text-slate-300 transition"
+          @click="openConfigFolder"
         >
           📁 Open config folder
         </button>
@@ -157,7 +157,6 @@ async function unlinkProject() {
           @keydown.enter="unlinkProject"
         />
         <button
-          @click="unlinkProject"
           :disabled="!canUnlink"
           class="w-full text-left text-xs p-2 rounded font-mono transition"
           :class="
@@ -165,6 +164,7 @@ async function unlinkProject() {
               ? 'bg-red-950/60 text-red-300 hover:bg-red-900/60 cursor-pointer'
               : 'bg-slate-800/40 text-slate-600 cursor-not-allowed'
           "
+          @click="unlinkProject"
         >
           🗑️ Unlink project
         </button>

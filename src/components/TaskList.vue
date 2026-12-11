@@ -50,15 +50,15 @@ function toggleTask(task: { index: number; checked: boolean }) {
       <div
         v-for="task in tasks"
         :key="task.index"
-        @click="toggleTask(task)"
         class="flex items-center gap-3 cursor-pointer p-2 rounded hover:bg-slate-800/60 transition-colors"
+        @click="toggleTask(task)"
       >
         <input
           type="checkbox"
           :checked="task.checked"
+          class="rounded border-slate-700 text-emerald-500 focus:ring-0"
           @click.stop
           @change="toggleTask(task)"
-          class="rounded border-slate-700 text-emerald-500 focus:ring-0"
         />
         <span
           :class="{ 'line-through text-slate-500': task.checked, 'text-slate-200': !task.checked }"

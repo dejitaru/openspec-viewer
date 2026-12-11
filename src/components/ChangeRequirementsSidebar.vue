@@ -31,13 +31,13 @@ const emit = defineEmits<{
           <button
             v-for="(req, i) in cap.parsed.requirements"
             :key="i"
-            @click="emit('select', cap.capability, i)"
             :class="[
               'w-full text-left text-xs p-2 rounded truncate font-mono transition',
               selected?.capability === cap.capability && selected?.index === i
                 ? 'bg-slate-800 text-emerald-400 font-bold'
                 : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200',
             ]"
+            @click="emit('select', cap.capability, i)"
           >
             {{ req.name }}
           </button>

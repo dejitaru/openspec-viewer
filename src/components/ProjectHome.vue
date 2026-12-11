@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useProjectsStore } from "../stores/projects";
 
@@ -13,7 +13,6 @@ const search = ref("");
 const pathInput = ref("");
 const picking = ref(false);
 const newOpen = ref(false);
-let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 const topPad = computed(() => `calc((100vh - 280px) / 2)`);
 
@@ -29,17 +28,6 @@ const filtered = computed(() => {
 onMounted(async () => {
   if (!store.loaded) await store.load();
 });
-
-onUnmounted(() => {
-  if (debounceTimer) clearTimeout(debounceTimer);
-});
-
-function onSearchInput() {
-  if (debounceTimer) clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => {
-    search.value = search.value; // noop — keep reactive value
-  }, 1000);
-}
 
 async function pick() {
   if (picking.value) return;
@@ -89,12 +77,11 @@ function loadFromInput() {
             type="text"
             placeholder="🔍 Search projects…"
             class="flex-1 min-w-0 text-sm font-mono px-3 py-2 rounded bg-slate-900 border border-slate-700 text-slate-200 focus:outline-none focus:border-emerald-600"
-            @input="onSearchInput"
           />
           <button
-            @click="newOpen = !newOpen"
             class="shrink-0 text-sm font-mono px-3 py-2 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 transition cursor-pointer"
             :title="newOpen ? 'Close new project form' : 'Open a new project'"
+            @click="newOpen = !newOpen"
           >
             <span v-if="!newOpen">＋ New project</span>
             <span v-else>✕</span>
@@ -107,9 +94,9 @@ function loadFromInput() {
         >
           <div class="flex gap-2">
             <button
-              @click="pick"
               :disabled="picking"
               class="flex-1 text-sm font-mono px-4 py-2.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white transition disabled:opacity-50 cursor-pointer"
+              @click="pick"
             >
               {{ picking ? "Opening…" : "📁 Open a project folder" }}
             </button>
@@ -123,8 +110,8 @@ function loadFromInput() {
               @keydown.enter="loadFromInput"
             />
             <button
-              @click="loadFromInput"
               class="text-[11px] font-mono px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+              @click="loadFromInput"
             >
               Load
             </button>
@@ -140,8 +127,8 @@ function loadFromInput() {
           <button
             v-for="p in filtered"
             :key="p.path"
-            @click="emit('openProject', p.path)"
             class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-800/60 transition cursor-pointer"
+            @click="emit('openProject', p.path)"
           >
             <span class="text-xl leading-none">{{ p.icon }}</span>
             <span class="flex-1 min-w-0">
@@ -171,9 +158,9 @@ function loadFromInput() {
       >
         <div class="flex gap-2">
           <button
-            @click="pick"
             :disabled="picking"
             class="flex-1 text-sm font-mono px-4 py-2.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white transition disabled:opacity-50 cursor-pointer"
+            @click="pick"
           >
             {{ picking ? "Opening…" : "📁 Open a project folder" }}
           </button>
@@ -187,8 +174,8 @@ function loadFromInput() {
             @keydown.enter="loadFromInput"
           />
           <button
-            @click="loadFromInput"
             class="text-[11px] font-mono px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+            @click="loadFromInput"
           >
             Load
           </button>

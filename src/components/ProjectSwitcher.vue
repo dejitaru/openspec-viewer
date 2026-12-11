@@ -105,12 +105,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="rootEl" v-if="hasProjects" class="relative select-none">
+  <div v-if="hasProjects" ref="rootEl" class="relative select-none">
     <button
-      @click="toggleDropdown"
-      @contextmenu="openContextMenu($event, current ?? { path: props.currentPath, name: displayName, icon: displayIcon })"
       class="w-full flex items-center gap-2 px-3 py-2 rounded bg-slate-800/80 border border-slate-700 hover:bg-slate-700/80 text-left transition"
       :title="props.currentPath"
+      @click="toggleDropdown"
+      @contextmenu="openContextMenu($event, current ?? { path: props.currentPath, name: displayName, icon: displayIcon })"
     >
       <span class="text-base leading-none">{{ displayIcon }}</span>
       <span class="flex-1 min-w-0 truncate text-xs font-mono text-slate-200">
@@ -138,8 +138,6 @@ onUnmounted(() => {
         <button
           v-for="p in store.projects"
           :key="p.path"
-          @click="selectProject(p.path)"
-          @contextmenu="openContextMenu($event, p)"
           :class="[
             'w-full flex items-center gap-2 px-3 py-2 text-xs font-mono text-left transition',
             p.path === props.currentPath
@@ -147,6 +145,8 @@ onUnmounted(() => {
               : 'text-slate-300 hover:bg-slate-800/70',
           ]"
           :title="p.path"
+          @click="selectProject(p.path)"
+          @contextmenu="openContextMenu($event, p)"
         >
           <span class="text-sm leading-none">{{ p.icon }}</span>
           <span class="flex-1 min-w-0 truncate">{{ p.name }}</span>
@@ -157,8 +157,8 @@ onUnmounted(() => {
         </p>
       </div>
       <button
-        @click="emit('pickFolder'); dropdownOpen = false"
         class="w-full px-3 py-2 text-[10px] font-mono text-emerald-300 text-left bg-slate-900 border-t border-slate-700 hover:bg-slate-800 transition"
+        @click="emit('pickFolder'); dropdownOpen = false"
       >
         ＋ Select another folder…
       </button>
@@ -171,14 +171,14 @@ onUnmounted(() => {
       @contextmenu.prevent
     >
       <button
-        @click="startEdit"
         class="w-full px-3 py-1.5 text-xs font-mono text-slate-200 text-left hover:bg-slate-800 transition"
+        @click="startEdit"
       >
         ✏️ Edit icon &amp; name
       </button>
       <button
-        @click="removeProject"
         class="w-full px-3 py-1.5 text-xs font-mono text-red-300 text-left hover:bg-slate-800 transition"
+        @click="removeProject"
       >
         🗑️ Remove from list
       </button>
@@ -206,14 +206,14 @@ onUnmounted(() => {
       />
       <div class="flex justify-end gap-2">
         <button
-          @click="editing = null"
           class="text-[10px] font-mono px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition"
+          @click="editing = null"
         >
           Cancel
         </button>
         <button
-          @click="saveEdit"
           class="text-[10px] font-mono px-2 py-1 rounded bg-emerald-700 text-white hover:bg-emerald-600 transition"
+          @click="saveEdit"
         >
           Save
         </button>
