@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 
 - Vitest unit tests for the spec parser, change grouping, open-questions editing,
@@ -51,5 +53,6 @@ All notable changes to this project are documented here. The format follows
 
 - Runaway memory use in `tauri dev` caused by watching the whole project tree.
 
-[Unreleased]: https://github.com/dejitaru/openspec-viewer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dejitaru/openspec-viewer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/dejitaru/openspec-viewer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dejitaru/openspec-viewer/releases/tag/v0.1.0
