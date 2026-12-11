@@ -1,3 +1,5 @@
+mod error;
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
@@ -7,6 +9,8 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 use walkdir::WalkDir;
+
+use error::{AppError, AppResult};
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -105,13 +109,13 @@ fn read_openspec_dir(root: String) -> Vec<OpenSpecEntry> {
 }
 
 #[tauri::command]
-fn read_file_content(path: String) -> Result<String, String> {
-    fs::read_to_string(path).map_err(|e| e.to_string())
+fn read_file_content(path: String) -> AppResult<String> {
+    Ok(fs::read_to_string(path)?)
 }
 
 #[tauri::command]
-fn save_file_content(path: String, content: String) -> Result<(), String> {
-    fs::write(path, content).map_err(|e| e.to_string())
+fn save_file_content(path: String, content: String) -> AppResult<()> {
+    Ok(fs::write(path, content)?)
 }
 
 fn changes_dir(root: &str) -> std::path::PathBuf {
@@ -121,25 +125,26 @@ fn changes_dir(root: &str) -> std::path::PathBuf {
 /// Resolves `folder` (a change's path relative to `openspec/changes/`, e.g.
 /// "add-x" or "archive/add-x") to an absolute path, rejecting anything that
 /// would escape the changes directory.
-fn resolve_change_dir(root: &str, folder: &str) -> Result<std::path::PathBuf, String> {
-    if folder.trim().is_empty() {
-        return Err("Empty change folder".to_string());
-    }
-    if folder
-        .split('/')
-        .any(|seg| seg.is_empty() || seg == "." || seg == "..")
+fn resolve_change_dir(root: &str, folder: &str) -> AppResult<std::path::PathBuf> {
+    if folder.trim().is_empty()
+        || folder
+            .split('/')
+            .any(|seg| seg.is_empty() || seg == "." || seg == "..")
     {
-        return Err("Invalid change folder".to_string());
+        return Err(AppError::InvalidChangeFolder(folder.to_string()));
     }
     let changes_root = changes_dir(root);
-    let target = changes_root.join(folder);
-    let canonical_changes = changes_root.canonicalize().map_err(|e| e.to_string())?;
-    let canonical_target = target.canonicalize().map_err(|e| e.to_string())?;
+    let not_found = |_| AppError::ChangeNotFound(folder.to_string());
+    let canonical_changes = changes_root.canonicalize().map_err(not_found)?;
+    let canonical_target = changes_root
+        .join(folder)
+        .canonicalize()
+        .map_err(not_found)?;
     if !canonical_target.starts_with(&canonical_changes) || canonical_target == canonical_changes {
-        return Err("Change folder escapes the changes directory".to_string());
+        return Err(AppError::PathEscape(folder.to_string()));
     }
     if !canonical_target.is_dir() {
-        return Err("Change folder not found".to_string());
+        return Err(AppError::ChangeNotFound(folder.to_string()));
     }
     Ok(canonical_target)
 }
@@ -149,10 +154,10 @@ fn resolve_change_dir(root: &str, folder: &str) -> Result<std::path::PathBuf, St
 /// without touching `changes/archive/` (which is reserved for changes that
 /// were actually implemented and merged) or destroying any files.
 #[tauri::command]
-fn trash_change(root: String, folder: String) -> Result<String, String> {
+fn trash_change(root: String, folder: String) -> AppResult<String> {
     let source = resolve_change_dir(&root, &folder)?;
     let trash_dir = changes_dir(&root).join(".trash");
-    fs::create_dir_all(&trash_dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&trash_dir)?;
 
     let base_name = source
         .file_name()
@@ -166,29 +171,29 @@ fn trash_change(root: String, folder: String) -> Result<String, String> {
             .unwrap_or(0);
         dest = trash_dir.join(format!("{base_name}-{stamp}"));
     }
-    fs::rename(&source, &dest).map_err(|e| e.to_string())?;
+    fs::rename(&source, &dest)?;
     Ok(dest.to_string_lossy().to_string())
 }
 
 /// Permanently deletes a change folder from disk. Irreversible.
 #[tauri::command]
-fn delete_change(root: String, folder: String) -> Result<(), String> {
+fn delete_change(root: String, folder: String) -> AppResult<()> {
     let target = resolve_change_dir(&root, &folder)?;
-    fs::remove_dir_all(&target).map_err(|e| e.to_string())
+    Ok(fs::remove_dir_all(&target)?)
 }
 
-fn storage_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+fn storage_dir(app: &AppHandle) -> AppResult<std::path::PathBuf> {
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("app data dir: {e}"))?
+        .map_err(|e| AppError::AppDir(e.to_string()))?
         .join("storage");
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir)?;
     Ok(dir)
 }
 
 #[tauri::command]
-fn storage_path(app: AppHandle) -> Result<String, String> {
+fn storage_path(app: AppHandle) -> AppResult<String> {
     storage_dir(&app).map(|d| d.to_string_lossy().to_string())
 }
 
@@ -306,9 +311,9 @@ fn builtin_themes() -> Vec<ThemeFile> {
     ]
 }
 
-fn themes_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+fn themes_dir(app: &AppHandle) -> AppResult<std::path::PathBuf> {
     let dir = storage_dir(app)?.join("themes");
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir)?;
     Ok(dir)
 }
 
@@ -366,7 +371,7 @@ fn list_themes(app: AppHandle) -> Vec<ThemeFile> {
     themes_from_dir(&dir)
 }
 
-fn config_file(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+fn config_file(app: &AppHandle) -> AppResult<std::path::PathBuf> {
     Ok(storage_dir(app)?.join("projects.json"))
 }
 
@@ -405,14 +410,14 @@ fn load_config(app: AppHandle) -> AppConfig {
 }
 
 #[tauri::command]
-fn save_config(app: AppHandle, theme: String, projects: Vec<Project>) -> Result<(), String> {
+fn save_config(app: AppHandle, theme: String, projects: Vec<Project>) -> AppResult<()> {
     let file = config_file(&app)?;
     let cfg = AppConfig { theme, projects };
-    let raw = serde_json::to_string_pretty(&cfg).map_err(|e| e.to_string())?;
-    fs::write(file, raw).map_err(|e| e.to_string())
+    let raw = serde_json::to_string_pretty(&cfg)?;
+    Ok(fs::write(file, raw)?)
 }
 
-fn start_watcher(app: &AppHandle, root: String) -> Result<(), String> {
+fn start_watcher(app: &AppHandle, root: String) -> AppResult<()> {
     // Only the `openspec/` subtree is relevant to this app. Watching the whole
     // project root would also pick up build output (target/, node_modules/,
     // dist/, .git/), which churns constantly in dev mode and can flood the
@@ -435,24 +440,21 @@ fn start_watcher(app: &AppHandle, root: String) -> Result<(), String> {
                     let _ = handle.emit("fs-change", paths);
                 }
             }
-        })
-        .map_err(|e| e.to_string())?;
+        })?;
 
-    watcher
-        .watch(&watch_root, RecursiveMode::Recursive)
-        .map_err(|e| e.to_string())?;
+    watcher.watch(&watch_root, RecursiveMode::Recursive)?;
 
     // Replace any existing watcher rather than `app.manage`-ing a new one:
     // `manage()` is a no-op if state of that type is already registered, so a
     // second call would silently drop the new watcher and leave the old
     // project's watcher (and its stale root) running forever.
     let state = app.state::<WatchHandle>();
-    *state.0.lock().map_err(|e| e.to_string())? = Some(watcher);
+    *state.0.lock().map_err(|_| AppError::LockPoisoned)? = Some(watcher);
     Ok(())
 }
 
 #[tauri::command]
-fn set_root(app: AppHandle, root: String) -> Result<(), String> {
+fn set_root(app: AppHandle, root: String) -> AppResult<()> {
     start_watcher(&app, root)
 }
 
@@ -561,9 +563,68 @@ mod tests {
     #[test]
     fn resolve_change_dir_rejects_path_traversal() {
         let root = sample_root("traversal");
-        let err = resolve_change_dir(&root.to_string_lossy(), "../specs").unwrap_err();
-        assert!(err.contains("Invalid"), "unexpected error: {err}");
+        let root_str = root.to_string_lossy();
+        for bad in [
+            "../specs",
+            "feature-x/../../specs",
+            "./feature-x",
+            "a//b",
+            "",
+            "  ",
+        ] {
+            let err = resolve_change_dir(&root_str, bad).unwrap_err();
+            assert!(
+                matches!(err, AppError::InvalidChangeFolder(_)),
+                "{bad:?} -> unexpected error: {err:?}"
+            );
+        }
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn resolve_change_dir_accepts_nested_archive_folders() {
+        let root = sample_root("archive-resolve");
+        fs::create_dir_all(root.join("openspec/changes/archive/old-change")).unwrap();
+        let resolved = resolve_change_dir(&root.to_string_lossy(), "archive/old-change").unwrap();
+        assert!(resolved.ends_with("archive/old-change"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn resolve_change_dir_reports_missing_folder() {
+        let root = sample_root("missing");
+        let err = resolve_change_dir(&root.to_string_lossy(), "nope").unwrap_err();
+        assert!(matches!(err, AppError::ChangeNotFound(_)), "{err:?}");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn resolve_change_dir_rejects_files() {
+        let root = sample_root("file-target");
+        let err = resolve_change_dir(&root.to_string_lossy(), "feature-x/tasks.md").unwrap_err();
+        assert!(matches!(err, AppError::ChangeNotFound(_)), "{err:?}");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn resolve_change_dir_rejects_symlink_escaping_changes_dir() {
+        let root = sample_root("symlink");
+        std::os::unix::fs::symlink(
+            root.join("openspec/specs"),
+            root.join("openspec/changes/sneaky"),
+        )
+        .unwrap();
+        let err = resolve_change_dir(&root.to_string_lossy(), "sneaky").unwrap_err();
+        assert!(matches!(err, AppError::PathEscape(_)), "{err:?}");
+        assert!(root.join("openspec/specs/accounts.md").exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn read_file_content_reports_not_found_kind() {
+        let err = read_file_content("/definitely/not/here.md".to_string()).unwrap_err();
+        assert_eq!(err.kind(), "notFound");
     }
 
     #[test]

@@ -25,6 +25,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 walkdir = "2"
 notify = "7"
+thiserror = "2"
 
 # `tauri dev` rebuilds this crate plus its large wry/tao/objc2 dependency tree
 # on every change. Full debug info (the cargo default) makes that dependency
