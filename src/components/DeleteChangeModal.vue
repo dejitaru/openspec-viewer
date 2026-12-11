@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
+import { errorMessage } from "../lib/errors";
 
 const props = defineProps<{
   root: string;
@@ -37,7 +38,7 @@ async function confirmDelete() {
     emit("deleted");
     emit("close");
   } catch (err) {
-    errorMsg.value = String(err);
+    errorMsg.value = errorMessage(err);
   } finally {
     busy.value = false;
   }

@@ -19,6 +19,7 @@ import {
   type OpenSpecEntry,
 } from "./lib/changes";
 import { parseOpenQuestions, withOpenQuestions } from "./lib/openQuestions";
+import { errorKind, errorMessage } from "./lib/errors";
 import { defaultSpecSection, type SpecSection } from "./lib/specSections";
 import DocHeader from "./components/DocHeader.vue";
 import ChangeRequirementsSidebar from "./components/ChangeRequirementsSidebar.vue";
@@ -162,7 +163,7 @@ async function openChangeSpecs(folder: string) {
       const content = await invoke<string>("read_file_content", { path: f.path });
       results.push({ capability: f.capability, path: f.path, content, parsed: parseSpec(content) });
     } catch (err) {
-      setError("Error reading file: " + (err as Error).message);
+      setError("Error reading file", err);
     }
   }
   changeSpecsFiles.value = results;
@@ -204,9 +205,9 @@ async function onChangeDeleted() {
   await loadFolder();
 }
 
-function setError(err: unknown) {
-  errorMsg.value = typeof err === "string" ? err : err instanceof Error ? err.message : String(err);
-  console.error(errorMsg.value, err);
+function setError(context: string, err: unknown) {
+  errorMsg.value = `${context}: ${errorMessage(err)}`;
+  console.error(`[${errorKind(err)}] ${errorMsg.value}`, err);
 }
 
 async function pickRoot() {
@@ -215,7 +216,7 @@ async function pickRoot() {
   try {
     picked = (await open({ directory: true })) as string | null;
   } catch (err) {
-    setError("The folder dialog failed: " + (err as Error).message);
+    setError("The folder dialog failed", err);
     return;
   }
   if (!picked) return;
@@ -286,7 +287,7 @@ async function loadFolder() {
       openQuestionsText.value = "";
     }
   } catch (err) {
-    setError("Error loading directory: " + (err as Error).message);
+    setError("Error loading directory", err);
     specs.value = [];
     changes.value = [];
   } finally {
@@ -312,7 +313,7 @@ async function selectFile(entry: { path: string; relative?: string; section?: st
       showSpecSection(defaultSpecSection(parseSpec(content)));
     }
   } catch (err) {
-    setError("Error reading file: " + (err as Error).message);
+    setError("Error reading file", err);
   }
 }
 
@@ -322,7 +323,7 @@ async function updateContent(newContent: string) {
   try {
     await invoke("save_file_content", { path: activeFilePath.value, content: newContent });
   } catch (err) {
-    setError("Error saving file: " + (err as Error).message);
+    setError("Error saving file", err);
   }
 }
 
@@ -349,7 +350,7 @@ async function saveQuestions(newQuestions: string) {
     try {
       await invoke("save_file_content", { path: file.path, content });
     } catch (err) {
-      setError("Error saving file: " + (err as Error).message);
+      setError("Error saving file", err);
     }
     return;
   }
@@ -403,10 +404,10 @@ onUnmounted(() => {
 
     <main class="flex-1 overflow-hidden flex flex-col">
       <div
-        v-if="errorMsg"
+        v-if="errorMsg || projectsStore.error"
         class="mx-6 mt-6 mb-2 p-3 rounded border border-red-800 bg-red-950/40 text-red-300 text-xs font-mono"
       >
-        ⚠️ {{ errorMsg }}
+        ⚠️ {{ errorMsg || projectsStore.error }}
       </div>
       <div v-if="loading" class="mx-6 mt-6 mb-2 text-xs font-mono text-slate-500">Loading…</div>
 

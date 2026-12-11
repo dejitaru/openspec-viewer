@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { invoke } from "@tauri-apps/api/core";
+import { errorMessage } from "../lib/errors";
 
 export interface Project {
   path: string;
@@ -58,6 +59,8 @@ export const useProjectsStore = defineStore("projects", {
     theme: "one-dark-pro",
     themes: [] as ThemeDef[],
     loaded: false,
+    /** Last failure talking to the backend, shown in the app shell. */
+    error: "",
   }),
   actions: {
     async load() {
@@ -66,7 +69,7 @@ export const useProjectsStore = defineStore("projects", {
         this.theme = cfg?.theme || "one-dark-pro";
         this.projects = Array.isArray(cfg?.projects) ? cfg.projects : [];
       } catch (err) {
-        console.error("load_config", err);
+        this.reportError("Could not load settings", err);
         this.projects = [];
       }
       await this.loadThemes();
@@ -76,9 +79,13 @@ export const useProjectsStore = defineStore("projects", {
       try {
         this.themes = await invoke<ThemeDef[]>("list_themes");
       } catch (err) {
-        console.error("list_themes", err);
+        this.reportError("Could not load themes", err);
       }
       this.applyTheme();
+    },
+    reportError(context: string, err: unknown) {
+      this.error = `${context}: ${errorMessage(err)}`;
+      console.error(this.error, err);
     },
     applyTheme() {
       document.documentElement.dataset.theme = this.theme;
@@ -99,8 +106,9 @@ export const useProjectsStore = defineStore("projects", {
     async persist() {
       try {
         await invoke("save_config", { theme: this.theme, projects: this.projects });
+        this.error = "";
       } catch (err) {
-        console.error("save_config", err);
+        this.reportError("Could not save settings", err);
       }
     },
     async upsert(path: string) {
