@@ -92,7 +92,7 @@ fn scan_section(section: &str, root: &Path) -> Vec<OpenSpecEntry> {
             section: section.to_string(),
         });
     }
-    entries.sort_by(|a, b| a.relative.to_lowercase().cmp(&b.relative.to_lowercase()));
+    entries.sort_by_key(|e| e.relative.to_lowercase());
     entries
 }
 
@@ -135,8 +135,7 @@ fn resolve_change_dir(root: &str, folder: &str) -> Result<std::path::PathBuf, St
     let target = changes_root.join(folder);
     let canonical_changes = changes_root.canonicalize().map_err(|e| e.to_string())?;
     let canonical_target = target.canonicalize().map_err(|e| e.to_string())?;
-    if !canonical_target.starts_with(&canonical_changes) || canonical_target == canonical_changes
-    {
+    if !canonical_target.starts_with(&canonical_changes) || canonical_target == canonical_changes {
         return Err("Change folder escapes the changes directory".to_string());
     }
     if !canonical_target.is_dir() {
@@ -354,7 +353,7 @@ fn themes_from_dir(dir: &Path) -> Vec<ThemeFile> {
     if themes.is_empty() {
         themes = builtin_themes();
     }
-    themes.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()));
+    themes.sort_by_key(|t| t.label.to_lowercase());
     themes
 }
 
@@ -424,8 +423,8 @@ fn start_watcher(app: &AppHandle, root: String) -> Result<(), String> {
     }
 
     let handle = app.clone();
-    let mut watcher = notify::recommended_watcher(
-        move |res: Result<notify::Event, notify::Error>| {
+    let mut watcher =
+        notify::recommended_watcher(move |res: Result<notify::Event, notify::Error>| {
             if let Ok(event) = res {
                 if !event.paths.is_empty() {
                     let paths: Vec<String> = event
@@ -436,9 +435,8 @@ fn start_watcher(app: &AppHandle, root: String) -> Result<(), String> {
                     let _ = handle.emit("fs-change", paths);
                 }
             }
-        },
-    )
-    .map_err(|e| e.to_string())?;
+        })
+        .map_err(|e| e.to_string())?;
 
     watcher
         .watch(&watch_root, RecursiveMode::Recursive)
@@ -542,7 +540,11 @@ mod tests {
         fs::create_dir_all(root.join("openspec/changes/.trash/feature-x")).unwrap();
         let dest = trash_change(root.to_string_lossy().to_string(), "feature-x".to_string())
             .expect("trash_change should succeed");
-        assert_ne!(dest, root.join("openspec/changes/.trash/feature-x").to_string_lossy());
+        assert_ne!(
+            dest,
+            root.join("openspec/changes/.trash/feature-x")
+                .to_string_lossy()
+        );
         assert!(Path::new(&dest).is_dir());
         let _ = fs::remove_dir_all(&root);
     }
@@ -567,9 +569,8 @@ mod tests {
     #[test]
     fn watcher_starts_on_macos() {
         let root = sample_root("watcher");
-        let mut watcher =
-            notify::recommended_watcher(|_: Result<notify::Event, notify::Error>| {})
-                .expect("fallo al crear watcher");
+        let mut watcher = notify::recommended_watcher(|_: Result<notify::Event, notify::Error>| {})
+            .expect("fallo al crear watcher");
         watcher
             .watch(Path::new(&root), RecursiveMode::Recursive)
             .expect("fallo al iniciar watch");
