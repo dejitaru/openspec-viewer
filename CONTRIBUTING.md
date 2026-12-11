@@ -30,14 +30,14 @@ automatically; `cargo fmt` does the same for Rust (run it in `src-tauri/`).
 
 ## Code layout
 
-| Path | What lives there |
-| --- | --- |
-| `src/lib/` | Pure TypeScript logic (parsing, grouping, errors). No Vue, no Tauri: easy to unit test. |
-| `src/lib/__tests__/` | Vitest tests for `src/lib/`. |
-| `src/components/` | Vue components. Keep them presentational; put logic in `src/lib/`. |
-| `src/stores/` | Pinia store for saved projects and themes. |
-| `src-tauri/src/lib.rs` | Tauri commands (file system, config, watcher) and their tests. |
-| `src-tauri/src/error.rs` | `AppError`, the error type every command returns. |
+| Path                     | What lives there                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `src/lib/`               | Pure TypeScript logic (parsing, grouping, errors). No Vue, no Tauri: easy to unit test. |
+| `src/lib/__tests__/`     | Vitest tests for `src/lib/`.                                                            |
+| `src/components/`        | Vue components. Keep them presentational; put logic in `src/lib/`.                      |
+| `src/stores/`            | Pinia store for saved projects and themes.                                              |
+| `src-tauri/src/lib.rs`   | Tauri commands (file system, config, watcher) and their tests.                          |
+| `src-tauri/src/error.rs` | `AppError`, the error type every command returns.                                       |
 
 ## Guidelines
 

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+
 - Vitest unit tests for the spec parser, change grouping, open-questions editing,
   markdown rendering and error handling (`pnpm test`).
 - More Rust tests for change-folder resolution: traversal, missing folders,
@@ -16,12 +17,14 @@ All notable changes to this project are documented here. The format follows
 - `CONTRIBUTING.md`, `.env.example` and this changelog.
 
 ### Changed
+
 - Tauri commands now return a structured `{ kind, message }` error instead of a
   plain string.
 - `App.vue` split into `FileSidebar`, `DocHeader` and reusable spec components;
   pure logic moved to `src/lib/`.
 
 ### Fixed
+
 - Backend errors showed up as "Error reading file: undefined" (or
   "[object Object]" in the delete dialog) because the UI read `.message` from a
   string. They now show the real cause.
@@ -31,6 +34,7 @@ All notable changes to this project are documented here. The format follows
 ## [0.1.0] - 2026-10-20
 
 ### Added
+
 - Browse OpenSpec `specs/` and `changes/` folders: purpose, requirements,
   scenarios, known limitations and non-goals.
 - Changes grouped by folder with Proposal / Design / Tasks / Specs tabs, and an
@@ -42,6 +46,7 @@ All notable changes to this project are documented here. The format follows
 - Automatic refresh when files change on disk.
 
 ### Fixed
+
 - Runaway memory use in `tauri dev` caused by watching the whole project tree.
 
 [Unreleased]: https://github.com/dejitaru/openspec-viewer/compare/v0.1.0...HEAD
