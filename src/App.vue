@@ -3,7 +3,6 @@ import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
-import MarkdownIt from "markdown-it";
 import TaskList from "./components/TaskList.vue";
 import OpenQuestions from "./components/OpenQuestions.vue";
 import SpecDetail from "./components/SpecDetail.vue";
@@ -24,11 +23,10 @@ import { parseOpenQuestions, withOpenQuestions } from "./lib/openQuestions";
 import ChangeRequirementsSidebar from "./components/ChangeRequirementsSidebar.vue";
 import SettingsModal from "./components/SettingsModal.vue";
 import DeleteChangeModal from "./components/DeleteChangeModal.vue";
+import MarkdownSection from "./components/spec/MarkdownSection.vue";
+import ScenarioCards from "./components/spec/ScenarioCards.vue";
+import RequirementDetail from "./components/spec/RequirementDetail.vue";
 
-const md = new MarkdownIt({ html: false, linkify: true, breaks: true });
-function renderMd(text: string): string {
-  return md.render(text);
-}
 
 const projectsStore = useProjectsStore();
 const rootPath = ref("");
@@ -779,70 +777,36 @@ onUnmounted(() => {
           v-if="activeSection === 'specs' && viewMode === 'outline'"
           class="flex-1 min-h-0 overflow-y-auto px-6 py-6 max-w-4xl"
         >
-          <section v-if="specViewSection === 'purpose' && outlineParsed?.purpose">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">🎯 Purpose</h3>
-            <div
-              class="text-sm text-slate-200 leading-relaxed prose prose-invert max-w-none"
-              v-html="renderMd(outlineParsed.purpose)"
-            />
-          </section>
-
-          <div v-else-if="specViewSection === 'requirements'">
-            <div v-if="selectedRequirementData">
-              <h2 class="text-lg font-bold text-slate-100 mb-3">📌 {{ selectedRequirementData.name }}</h2>
-              <div
-                v-if="selectedRequirementData.description"
-                class="text-sm text-slate-200 leading-relaxed prose prose-invert max-w-none mb-4"
-                v-html="renderMd(selectedRequirementData.description)"
-              />
-              <div v-if="selectedRequirementData.scenarios.length" class="space-y-2">
-                <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">🎬 Scenarios</h3>
-                <div
-                  v-for="(sc, j) in selectedRequirementData.scenarios"
-                  :key="j"
-                  class="rounded-lg border border-slate-800 bg-slate-900/60 p-3"
-                >
-                  <div class="text-xs font-mono text-cyan-300 mb-1">{{ sc.name }}</div>
-                  <div class="text-sm text-slate-300 prose prose-invert max-w-none" v-html="renderMd(sc.body)" />
-                </div>
-              </div>
-            </div>
-            <p v-else class="text-xs text-slate-500">Select a requirement to see its details.</p>
-          </div>
-
-          <section v-else-if="specViewSection === 'scenarios' && outlineParsed?.topScenarios.length">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">🎬 Scenarios</h3>
-            <div class="space-y-2">
-              <div
-                v-for="(sc, j) in outlineParsed.topScenarios"
-                :key="j"
-                class="rounded-lg border border-slate-800 bg-slate-900/60 p-3"
-              >
-                <div class="text-xs font-mono text-cyan-300 mb-1">{{ sc.name }}</div>
-                <div class="text-sm text-slate-300 prose prose-invert max-w-none" v-html="renderMd(sc.body)" />
-              </div>
-            </div>
-          </section>
-
-          <section v-else-if="specViewSection === 'limitations' && outlineParsed?.limitations">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">⚠️ Known Limitations</h3>
-            <div
-              class="text-sm text-slate-200 prose prose-invert max-w-none"
-              v-html="renderMd(outlineParsed.limitations)"
-            />
-          </section>
-
-          <section v-else-if="specViewSection === 'nonGoals' && outlineParsed?.nonGoals">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">🚫 Non-Goals</h3>
-            <div
-              class="text-sm text-slate-300 prose prose-invert max-w-none"
-              v-html="renderMd(outlineParsed.nonGoals)"
-            />
-          </section>
-
-          <div v-else-if="specViewSection === 'openQuestions'">
-            <OpenQuestions :questionsText="openQuestionsText" @saveQuestions="saveQuestions" />
-          </div>
+          <MarkdownSection
+            v-if="specViewSection === 'purpose' && outlineParsed?.purpose"
+            title="🎯 Purpose"
+            :text="outlineParsed.purpose"
+          />
+          <RequirementDetail
+            v-else-if="specViewSection === 'requirements'"
+            :requirement="selectedRequirementData"
+          />
+          <ScenarioCards
+            v-else-if="specViewSection === 'scenarios' && outlineParsed?.topScenarios.length"
+            :scenarios="outlineParsed.topScenarios"
+          />
+          <MarkdownSection
+            v-else-if="specViewSection === 'limitations' && outlineParsed?.limitations"
+            title="⚠️ Known Limitations"
+            accent="text-amber-400"
+            :text="outlineParsed.limitations"
+          />
+          <MarkdownSection
+            v-else-if="specViewSection === 'nonGoals' && outlineParsed?.nonGoals"
+            title="🚫 Non-Goals"
+            accent="text-slate-400"
+            :text="outlineParsed.nonGoals"
+          />
+          <OpenQuestions
+            v-else-if="specViewSection === 'openQuestions'"
+            :questionsText="openQuestionsText"
+            @saveQuestions="saveQuestions"
+          />
         </div>
 
         <div
@@ -853,66 +817,24 @@ onUnmounted(() => {
         </div>
 
         <div v-else-if="changeSpecsMode" class="flex-1 min-h-0 overflow-y-auto px-6 py-6 max-w-4xl space-y-6">
-          <section v-if="specBrowserOverview?.purpose">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-2">🎯 Purpose</h3>
-            <div
-              class="text-sm text-slate-200 leading-relaxed prose prose-invert max-w-none"
-              v-html="renderMd(specBrowserOverview.purpose)"
-            />
-          </section>
-
-          <div>
-            <div v-if="selectedRequirementData">
-              <h2 class="text-lg font-bold text-slate-100 mb-3">📌 {{ selectedRequirementData.name }}</h2>
-              <div
-                v-if="selectedRequirementData.description"
-                class="text-sm text-slate-200 leading-relaxed prose prose-invert max-w-none mb-4"
-                v-html="renderMd(selectedRequirementData.description)"
-              />
-              <div v-if="selectedRequirementData.scenarios.length" class="space-y-2">
-                <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">🎬 Scenarios</h3>
-                <div
-                  v-for="(sc, j) in selectedRequirementData.scenarios"
-                  :key="j"
-                  class="rounded-lg border border-slate-800 bg-slate-900/60 p-3"
-                >
-                  <div class="text-xs font-mono text-cyan-300 mb-1">{{ sc.name }}</div>
-                  <div class="text-sm text-slate-300 prose prose-invert max-w-none" v-html="renderMd(sc.body)" />
-                </div>
-              </div>
-            </div>
-            <p v-else class="text-xs text-slate-500">Select a requirement to see its details.</p>
-          </div>
-
-          <section v-if="specBrowserOverview?.topScenarios.length">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">🎬 Scenarios</h3>
-            <div class="space-y-2">
-              <div
-                v-for="(sc, j) in specBrowserOverview.topScenarios"
-                :key="j"
-                class="rounded-lg border border-slate-800 bg-slate-900/60 p-3"
-              >
-                <div class="text-xs font-mono text-cyan-300 mb-1">{{ sc.name }}</div>
-                <div class="text-sm text-slate-300 prose prose-invert max-w-none" v-html="renderMd(sc.body)" />
-              </div>
-            </div>
-          </section>
-
-          <section v-if="specBrowserOverview?.limitations">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">⚠️ Known Limitations</h3>
-            <div
-              class="text-sm text-slate-200 prose prose-invert max-w-none"
-              v-html="renderMd(specBrowserOverview.limitations)"
-            />
-          </section>
-
-          <section v-if="specBrowserOverview?.nonGoals">
-            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">🚫 Non-Goals</h3>
-            <div
-              class="text-sm text-slate-300 prose prose-invert max-w-none"
-              v-html="renderMd(specBrowserOverview.nonGoals)"
-            />
-          </section>
+          <MarkdownSection v-if="specBrowserOverview?.purpose" title="🎯 Purpose" :text="specBrowserOverview.purpose" />
+          <RequirementDetail :requirement="selectedRequirementData" />
+          <ScenarioCards
+            v-if="specBrowserOverview?.topScenarios.length"
+            :scenarios="specBrowserOverview.topScenarios"
+          />
+          <MarkdownSection
+            v-if="specBrowserOverview?.limitations"
+            title="⚠️ Known Limitations"
+            accent="text-amber-400"
+            :text="specBrowserOverview.limitations"
+          />
+          <MarkdownSection
+            v-if="specBrowserOverview?.nonGoals"
+            title="🚫 Non-Goals"
+            accent="text-slate-400"
+            :text="specBrowserOverview.nonGoals"
+          />
         </div>
 
         <div
