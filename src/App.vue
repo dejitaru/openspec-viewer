@@ -11,6 +11,16 @@ import ProjectSwitcher from "./components/ProjectSwitcher.vue";
 import ProjectHome from "./components/ProjectHome.vue";
 import { useProjectsStore } from "./stores/projects";
 import { parseSpec, type ParsedSpec } from "./lib/specParser";
+import {
+  changeFolderOf,
+  changeLabel,
+  filterEntries,
+  groupChanges,
+  isArchived,
+  preferredTab,
+  type OpenSpecEntry,
+} from "./lib/changes";
+import { parseOpenQuestions, withOpenQuestions } from "./lib/openQuestions";
 import ChangeRequirementsSidebar from "./components/ChangeRequirementsSidebar.vue";
 import SettingsModal from "./components/SettingsModal.vue";
 import DeleteChangeModal from "./components/DeleteChangeModal.vue";
@@ -22,8 +32,8 @@ function renderMd(text: string): string {
 
 const projectsStore = useProjectsStore();
 const rootPath = ref("");
-const specs = ref<Array<{ path: string; relative: string; section: string }>>([]);
-const changes = ref<Array<{ path: string; relative: string; section: string }>>([]);
+const specs = ref<OpenSpecEntry[]>([]);
+const changes = ref<OpenSpecEntry[]>([]);
 const activeFilePath = ref("");
 const activeFileContent = ref("");
 const activeSection = ref("");
@@ -42,8 +52,7 @@ const settingsOpen = ref(false);
 const deleteChangeTarget = ref<{ folder: string; label: string } | null>(null);
 const activeTitle = computed(() => {
   if (activeSection.value === "changes" && activeChangeGroup.value) {
-    const folder = activeChangeGroup.value.folder;
-    return folder.startsWith("archive/") ? archivedChangeLabel(folder) : folder;
+    return changeLabel(activeChangeGroup.value.folder);
   }
   const parts = activeFilePath.value.split("/");
   const file = parts[parts.length - 1] || "";
@@ -60,90 +69,20 @@ const outlineParsed = computed(() =>
     : null
 );
 
-const filteredSpecs = computed(() => filterEntries(specs.value));
-const filteredChanges = computed(() => filterEntries(changes.value));
+const filteredSpecs = computed(() => filterEntries(specs.value, fileFilter.value));
+const filteredChanges = computed(() => filterEntries(changes.value, fileFilter.value));
 
-function filterEntries(entries: Array<{ path: string; relative: string; section: string }>) {
-  const q = fileFilter.value.trim().toLowerCase();
-  if (!q) return entries;
-  return entries.filter(
-    (e) =>
-      e.relative.toLowerCase().includes(q) || e.path.toLowerCase().includes(q)
-  );
-}
-
-function changeFolderOf(relative: string) {
-  const idx = relative.indexOf("/");
-  if (idx === -1) return relative;
-  const first = relative.slice(0, idx);
-  if (first === "archive") {
-    const rest = relative.slice(idx + 1);
-    const idx2 = rest.indexOf("/");
-    return idx2 === -1 ? relative : `archive/${rest.slice(0, idx2)}`;
-  }
-  return first;
-}
-
-type ChangeFileKind = "design" | "proposal" | "tasks" | "specs" | "other";
-
-interface ChangeFileTab {
-  kind: ChangeFileKind;
-  order: number;
-  label: string;
-  icon: string;
-  path: string;
-  relative: string;
-}
-
-function specCapabilityOf(folder: string, relative: string): string | null {
-  const rel = relative === folder ? relative : relative.slice(folder.length + 1);
-  const match = rel.match(/^specs\/(.+?)\/spec\.md$/);
-  return match ? match[1] : null;
-}
-
-const allGroupedChanges = computed(() => {
-  const groups = new Map<string, Array<{ path: string; relative: string; section: string }>>();
-  for (const entry of changes.value) {
-    const folder = changeFolderOf(entry.relative);
-    if (!groups.has(folder)) groups.set(folder, []);
-    groups.get(folder)!.push(entry);
-  }
-  return Array.from(groups.entries()).map(([folder, entries]) => {
-    const specFiles: Array<{ path: string; relative: string; capability: string }> = [];
-    const tabs: ChangeFileTab[] = [];
-    for (const e of entries) {
-      const capability = specCapabilityOf(folder, e.relative);
-      if (capability) {
-        specFiles.push({ path: e.path, relative: e.relative, capability });
-        continue;
-      }
-      const rel = e.relative === folder ? e.relative : e.relative.slice(folder.length + 1);
-      if (rel === "proposal.md") tabs.push({ kind: "proposal", order: 0, label: "Proposal", icon: "📋", path: e.path, relative: e.relative });
-      else if (rel === "design.md") tabs.push({ kind: "design", order: 1, label: "Design", icon: "📐", path: e.path, relative: e.relative });
-      else if (rel === "tasks.md") tabs.push({ kind: "tasks", order: 2, label: "Tasks", icon: "✅", path: e.path, relative: e.relative });
-      else tabs.push({ kind: "other", order: 4, label: rel.replace(/\.md$/, ""), icon: "📝", path: e.path, relative: e.relative });
-    }
-    if (specFiles.length) {
-      tabs.push({ kind: "specs", order: 3, label: "Specs", icon: "📄", path: specFiles[0].path, relative: specFiles[0].relative });
-    }
-    tabs.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
-    return { folder, entries, tabs, specFiles };
-  });
-});
+const allGroupedChanges = computed(() => groupChanges(changes.value));
 
 const groupedChangeFolders = computed(() => {
   const matching = new Set(filteredChanges.value.map((e) => changeFolderOf(e.relative)));
-  return allGroupedChanges.value.filter((g) => matching.has(g.folder) && !g.folder.startsWith("archive/"));
+  return allGroupedChanges.value.filter((g) => matching.has(g.folder) && !isArchived(g.folder));
 });
 
 const archivedChangeFolders = computed(() => {
   const matching = new Set(filteredChanges.value.map((e) => changeFolderOf(e.relative)));
-  return allGroupedChanges.value.filter((g) => matching.has(g.folder) && g.folder.startsWith("archive/"));
+  return allGroupedChanges.value.filter((g) => matching.has(g.folder) && isArchived(g.folder));
 });
-
-function archivedChangeLabel(folder: string) {
-  return folder.slice("archive/".length);
-}
 
 const activeChangeGroup = computed(
   () => allGroupedChanges.value.find((g) => g.folder === activeChangeFolder.value) || null
@@ -264,11 +203,7 @@ async function openChangeSpecs(folder: string) {
 async function selectChangeFolder(folder: string) {
   const group = allGroupedChanges.value.find((g) => g.folder === folder);
   if (!group) return;
-  const preferred =
-    group.tabs.find((t) => t.kind === "proposal") ||
-    group.tabs.find((t) => t.kind === "design") ||
-    group.tabs.find((t) => t.kind === "tasks") ||
-    group.tabs.find((t) => t.kind !== "specs");
+  const preferred = preferredTab(group);
   if (preferred) {
     await selectFile({ path: preferred.path, relative: preferred.relative, section: "changes" });
   } else if (group.specFiles.length) {
@@ -277,8 +212,7 @@ async function selectChangeFolder(folder: string) {
 }
 
 function openDeleteChangeModal(folder: string) {
-  const label = folder.startsWith("archive/") ? archivedChangeLabel(folder) : folder;
-  deleteChangeTarget.value = { folder, label };
+  deleteChangeTarget.value = { folder, label: changeLabel(folder) };
 }
 
 async function onChangeDeleted() {
@@ -361,7 +295,7 @@ async function loadFolder() {
   loading.value = true;
   errorMsg.value = "";
   try {
-    const entries = await invoke<Array<{ path: string; relative: string; section: string }>>(
+    const entries = await invoke<OpenSpecEntry[]>(
       "read_openspec_dir",
       { root: rootPath.value }
     );
@@ -423,21 +357,6 @@ async function updateContent(newContent: string) {
   } catch (err) {
     setError("Error saving file: " + (err as Error).message);
   }
-}
-
-function parseOpenQuestions(content: string): string {
-  const match = content.match(/## Open Questions([\s\S]*?)(?=\n## |$)/);
-  return match ? match[1].trim() : "";
-}
-
-function withOpenQuestions(content: string, newQuestions: string): string {
-  if (content.includes("## Open Questions")) {
-    return content.replace(
-      /## Open Questions[\s\S]*?(?=\n## |$)/,
-      `## Open Questions\n${newQuestions}\n\n`
-    );
-  }
-  return content + `\n\n## Open Questions\n${newQuestions}`;
 }
 
 function extractQuestions(content: string) {
@@ -609,7 +528,7 @@ onUnmounted(() => {
                   ]"
                 >
                   <span class="shrink-0">🗄️</span>
-                  <span class="truncate">{{ archivedChangeLabel(group.folder) }}</span>
+                  <span class="truncate">{{ changeLabel(group.folder) }}</span>
                 </button>
               </div>
             </div>
