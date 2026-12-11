@@ -49,6 +49,21 @@ pnpm tauri build
 The first `pnpm tauri dev`/`pnpm tauri build` will also download and compile the Rust
 dependencies, which can take a few minutes the first time.
 
+## Development
+
+```bash
+pnpm test          # frontend unit tests (Vitest)
+pnpm test:rust     # backend unit tests (cargo test)
+pnpm lint          # ESLint
+pnpm lint:rust     # rustfmt + clippy
+pnpm typecheck     # vue-tsc
+```
+
+No environment variables are required for desktop development. The optional
+`TAURI_DEV_HOST` is described in [`.env.example`](./.env.example). See
+[CONTRIBUTING.md](./CONTRIBUTING.md) for the full workflow and
+[CHANGELOG.md](./CHANGELOG.md) for release notes.
+
 ## Using the app
 
 On first launch, click **Open a project folder** and pick a directory that contains an
@@ -84,8 +99,12 @@ Open **⚙️ Settings** (bottom of the left sidebar) for two things:
 ## Project structure
 
 ```
-src/            Vue 3 frontend (components, Pinia store, markdown/spec parsing)
+src/
+  components/   Vue components (sidebar, header, spec views, modals)
+  lib/          Pure logic: spec parsing, change grouping, errors (unit tested)
+  stores/       Pinia store for saved projects and themes
 src-tauri/      Rust backend — Tauri commands, file-system watching, config/theme storage
+  src/error.rs  Structured error type returned by every command
 sample-repo/    Example OpenSpec project you can open to try the app immediately
 ```
 
